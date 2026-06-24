@@ -1,0 +1,16 @@
+.git
+.agents
+.codex
+.vs
+.vscode
+bin
+obj
+**/bin
+**/obj
+*.db
+*.db-shm
+*.db-wal
+logs
+*.log
+appsettings.Local.json
+appsettings.*.local.json

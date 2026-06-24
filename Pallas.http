@@ -1,0 +1,16 @@
+@Pallas_HostAddress = http://localhost:5085
+
+GET {{Pallas_HostAddress}}/api/metrics
+Accept: application/json
+
+###
+
+GET {{Pallas_HostAddress}}/api/diagnostics/network
+Accept: application/json
+
+###
+
+GET {{Pallas_HostAddress}}/api/diagnostics/network?task=dns&target=localhost
+Accept: application/json
+
+###

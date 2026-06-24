@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pallas Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f4;
+      --ink: #202426;
+      --muted: #5e676f;
+      --line: #d7ddd7;
+      --panel: #ffffff;
+      --accent: #176b5b;
+      --accent-strong: #0e4d42;
+      --warn: #9a5b16;
+      --bad: #9b2f35;
+      --good: #176b5b;
+      --shadow: 0 10px 28px rgba(24, 32, 35, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .topbar,
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .status-dot.ok {
+      background: var(--good);
+    }
+
+    .status-dot.error {
+      background: var(--bad);
+    }
+
+    main {
+      padding: 28px 0 40px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-head {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0 14px;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #ffffff;
+      color: var(--accent-strong);
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: var(--ink);
+      font: inherit;
+      background: #ffffff;
+    }
+
+    input:focus {
+      outline: 3px solid rgba(23, 107, 91, 0.18);
+      border-color: var(--accent);
+    }
+
+    .message {
+      min-height: 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .message.error {
+      color: var(--bad);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th,
+    td {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      background: #fbfcfa;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      padding: 26px 18px;
+      color: var(--muted);
+    }
+
+    .snapshot {
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .snapshot-line {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--ink);
+      background: #fbfcfa;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        padding: 14px 0;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <h1>Pallas Dashboard</h1>
+      <div class="status" aria-live="polite">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">Checking API</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section aria-labelledby="metricsHeading">
+        <div class="section-head">
+          <h2 id="metricsHeading">Energy Metrics</h2>
+          <button id="refreshMetrics" class="secondary" type="button">Refresh</button>
+        </div>
+        <div id="metricsTable" class="table-wrap"></div>
+      </section>
+
+      <section aria-labelledby="newMetricHeading">
+        <div class="section-head">
+          <h2 id="newMetricHeading">New Metric</h2>
+        </div>
+        <form id="metricForm">
+          <label>
+            Building Name
+            <input id="buildingName" name="buildingName" maxlength="100" autocomplete="off" required>
+          </label>
+          <label>
+            Efficiency Score
+            <input id="efficiencyScore" name="efficiencyScore" type="number" min="0" max="100" step="0.1" required>
+          </label>
+          <button id="saveMetric" type="submit">Save Metric</button>
+          <div id="formMessage" class="message" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+
+    <section aria-labelledby="diagnosticsHeading">
+      <div class="section-head">
+        <h2 id="diagnosticsHeading">Network Snapshot</h2>
+        <button id="refreshDiagnostics" class="secondary" type="button">Refresh</button>
+      </div>
+      <div id="diagnostics" class="snapshot"></div>
+    </section>
+  </main>
+
+  <script>
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const metricsTable = document.getElementById("metricsTable");
+    const diagnostics = document.getElementById("diagnostics");
+    const form = document.getElementById("metricForm");
+    const formMessage = document.getElementById("formMessage");
+    const refreshMetricsButton = document.getElementById("refreshMetrics");
+    const refreshDiagnosticsButton = document.getElementById("refreshDiagnostics");
+    const saveMetricButton = document.getElementById("saveMetric");
+
+    function setStatus(kind, text) {
+      statusDot.className = `status-dot ${kind}`;
+      statusText.textContent = text;
+    }
+
+    function setFormMessage(text, isError = false) {
+      formMessage.textContent = text;
+      formMessage.className = isError ? "message error" : "message";
+    }
+
+    function renderMetrics(metrics) {
+      if (!metrics.length) {
+        metricsTable.innerHTML = '<div class="empty">No energy metrics have been saved yet.</div>';
+        return;
+      }
+
+      const rows = metrics
+        .map(metric => `
+          <tr>
+            <td>${escapeHtml(metric.id)}</td>
+            <td>${escapeHtml(metric.buildingName)}</td>
+            <td>${escapeHtml(metric.efficiencyScore)}</td>
+          </tr>
+        `)
+        .join("");
+
+      metricsTable.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Building</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderDiagnostics(payload) {
+      const lines = payload.activeInterfaces || payload.ActiveInterfaces || [];
+
+      if (!lines.length) {
+        diagnostics.innerHTML = '<div class="empty">No active network interfaces were reported.</div>';
+        return;
+      }
+
+      diagnostics.innerHTML = lines
+        .map(line => `<div class="snapshot-line">${escapeHtml(line)}</div>`)
+        .join("");
+    }
+
+    async function loadMetrics() {
+      refreshMetricsButton.disabled = true;
+      try {
+        const response = await fetch("/api/metrics");
+        if (!response.ok) throw new Error("Metrics request failed");
+        renderMetrics(await response.json());
+        setStatus("ok", "API online");
+      } catch {
+        setStatus("error", "API unavailable");
+        metricsTable.innerHTML = '<div class="empty">Metrics could not be loaded.</div>';
+      } finally {
+        refreshMetricsButton.disabled = false;
+      }
+    }
+
+    async function loadDiagnostics() {
+      refreshDiagnosticsButton.disabled = true;
+      try {
+        const response = await fetch("/api/diagnostics/network");
+        if (!response.ok) throw new Error("Diagnostics request failed");
+        renderDiagnostics(await response.json());
+        setStatus("ok", "API online");
+      } catch {
+        setStatus("error", "API unavailable");
+        diagnostics.innerHTML = '<div class="empty">Diagnostics could not be loaded.</div>';
+      } finally {
+        refreshDiagnosticsButton.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      saveMetricButton.disabled = true;
+      setFormMessage("");
+
+      const payload = {
+        buildingName: document.getElementById("buildingName").value,
+        efficiencyScore: Number(document.getElementById("efficiencyScore").value)
+      };
+
+      try {
+        const response = await fetch("/api/metrics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || "Metric could not be saved");
+
+        form.reset();
+        setFormMessage(`Saved: ${body.complianceStatus}`);
+        await loadMetrics();
+      } catch (error) {
+        setFormMessage(error.message, true);
+      } finally {
+        saveMetricButton.disabled = false;
+      }
+    });
+
+    refreshMetricsButton.addEventListener("click", loadMetrics);
+    refreshDiagnosticsButton.addEventListener("click", loadDiagnostics);
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    Promise.all([loadMetrics(), loadDiagnostics()]);
+  </script>
+</body>
+</html>

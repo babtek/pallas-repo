@@ -1,0 +1,33 @@
+# Local agent metadata
+.agents/
+.codex/
+
+# Build output
+bin/
+obj/
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+publish/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+
+# User/editor state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Logs and diagnostics
+*.log
+logs/
+
+# Environment-specific settings
+appsettings.Local.json
+appsettings.*.local.json
